@@ -1,1 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F2942">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Jamila Bhavan-1 | Gas Meter Management System</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2942'/%3E%3Cpath d='M32 12c-5 8-12 14-12 24a12 12 0 0 0 24 0c0-10-7-16-12-24z' fill='%237C1D2E' stroke='%23F59E0B' stroke-width='2'/%3E%3Cpath d='M32 24c-2.8 4.4-6.5 7.7-6.5 13a6.5 6.5 0 0 0 13 0c0-5.3-3.7-8.6-6.5-13z' fill='%23FDE68A'/%3E%3Crect x='20' y='49' width='24' height='4' rx='2' fill='%23E2E8F0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- jsPDF & AutoTable for multi-page A4 Landscape PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- Admin-Only Email/Password Sign-In Gate (No public registration) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 64 64" width="68" height="68" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0F2942"/>
+          <path d="M32 12c-5 8-12 14-12 24a12 12 0 0 0 24 0c0-10-7-16-12-24z" fill="#7C1D2E" stroke="#F59E0B" stroke-width="2"/>
+          <path d="M32 24c-2.8 4.4-6.5 7.7-6.5 13a6.5 6.5 0 0 0 13 0c0-5.3-3.7-8.6-6.5-13z" fill="#FDE68A"/>
+          <rect x="20" y="49" width="24" height="4" rx="2" fill="#E2E8F0"/>
+        </svg>
+      </div>
+      <div class="auth-pill-tag">ADMIN PORTAL • 28 FLATS</div>
+      <h1>Jamila Bhavan-1</h1>
+      <p class="auth-subtitle">Gas Meter &amp; Billing Management</p>
+      <p class="auth-location">Model City, Mouchak, Kaliakair, Gazipur</p>
+      <div class="auth-divider"></div>
+
+      <p class="auth-mode-note">Authorized Administrator Sign-In Only</p>
+
+      <form id="emailSignInForm" class="auth-form">
+        <div class="auth-field">
+          <label for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="rejaul1722@gmail.com" required>
+        </div>
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter admin password" required>
+            <button type="button" id="togglePasswordBtn" class="password-toggle-btn" title="Show or hide password" aria-label="Show or hide password">👁️</button>
+          </div>
+        </div>
+        <button id="emailSignInBtn" class="btn btn-primary auth-submit-btn" type="submit">
+          Sign In to Portal
+        </button>
+        <div class="auth-link-row">
+          <button type="button" id="forgotPasswordBtn" class="auth-text-btn">Forgot / Reset Password?</button>
+          <span class="auth-restricted-note">Private Admin Access</span>
+        </div>
+      </form>
+
+      <div id="verifyActionsRow" class="verify-actions-row" style="display: none;">
+        <button type="button" id="resendVerificationBtn" class="btn btn-outline btn-sm">Resend verification email</button>
+        <button type="button" id="checkVerifiedBtn" class="btn btn-primary btn-sm">I've verified</button>
+        <button type="button" id="authSignOutBtn" class="btn btn-outline btn-sm">Sign out</button>
+      </div>
+
+      <div id="authStatusMsg" class="auth-status-msg" style="display: none;"></div>
+
+      <div class="auth-backend-badge">
+        <span class="backend-dot"></span>
+        <span>Cloud Sync: <strong>gen-lang-client-0425904483</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Banking-Style Web Application Shell -->
+  <div id="appShell" class="app-shell" style="display: none;">
+
+    <!-- Desktop / Tablet Sidebar Navigation -->
+    <aside class="app-sidebar" aria-label="Main Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="42" height="42">
+            <rect width="64" height="64" rx="14" fill="#1B3B5C"/>
+            <path d="M32 12c-5 8-12 14-12 24a12 12 0 0 0 24 0c0-10-7-16-12-24z" fill="#881337" stroke="#F59E0B" stroke-width="2"/>
+            <path d="M32 24c-2.8 4.4-6.5 7.7-6.5 13a6.5 6.5 0 0 0 13 0c0-5.3-3.7-8.6-6.5-13z" fill="#FDE68A"/>
+            <rect x="20" y="49" width="24" height="4" rx="2" fill="#E2E8F0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sidebar-title">Jamila Bhavan-1</div>
+          <div class="sidebar-sub">Gas Billing Portal</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">MENU</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard" type="button">
+          <span class="nav-icon">🏠</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="flats" type="button">
+          <span class="nav-icon">🏢</span>
+          <span>Flats &amp; Meters</span>
+        </button>
+        <button class="nav-item" data-tab="readings" type="button">
+          <span class="nav-icon">📋</span>
+          <span>Readings &amp; Register</span>
+        </button>
+        <button class="nav-item" data-tab="accounts" type="button">
+          <span class="nav-icon">💳</span>
+          <span>Accounts &amp; Dues</span>
+        </button>
+        <button class="nav-item" data-tab="reports" type="button">
+          <span class="nav-icon">📊</span>
+          <span>Reports &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div class="sidebar-avatar" id="sidebarAvatarText">R</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">Rezaul Haque</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">rejaul1722@gmail.com</div>
+          </div>
+        </div>
+        <button id="sidebarSignOutBtn" class="btn btn-maroon btn-sm sidebar-signout-btn" type="button">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-col">
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <div class="mobile-brand-mini">
+            <span class="mobile-logo-badge">JB</span>
+            <div>
+              <h1 id="activeViewTitle">Dashboard</h1>
+              <p class="top-bar-subtitle" id="activeViewSubtitle">Jamila Bhavan-1 • Model City, Mouchak, Gazipur</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <!-- Month Selector -->
+          <div class="month-selector-box">
+            <button id="prevMonthBtn" class="month-nav-btn" title="Previous Month" type="button" aria-label="Previous Month">◀</button>
+            <button class="month-display" id="monthPickerTrigger" type="button" title="Choose Billing Month">
+              <span>📅</span>
+              <span id="currentMonthLabel">September 2026</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <button id="nextMonthBtn" class="month-nav-btn" title="Next Month" type="button" aria-label="Next Month">▶</button>
+          </div>
+
+          <!-- Real-Time Sync Status & Admin Modal Trigger -->
+          <button id="adminChipBtn" class="admin-chip" type="button" title="Sync Status & Admin Account">
+            <span id="adminChipDot" class="sync-dot syncing"></span>
+            <span id="adminChipText">Syncing...</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tab Content Area -->
+      <main class="main-container">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASHBOARD                                          -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-view active">
+          <!-- Executive Banking Hero Banner -->
+          <div class="hero-banking-card">
+            <div class="hero-top-row">
+              <div>
+                <div class="hero-eyebrow">JAMILA BHAVAN-1 • GAS BILLING SUMMARY</div>
+                <h2 class="hero-month-heading" id="heroMonthTitle">September 2026</h2>
+                <p class="hero-address">Model City, Mouchak, Kaliakair, Gazipur • 28 Flats (Blocks A–D)</p>
+              </div>
+              <div class="hero-net-box">
+                <span class="hero-net-label">Net Monthly Cash Flow</span>
+                <strong class="hero-net-value" id="heroNetBalance">৳0</strong>
+                <span class="hero-net-sub" id="heroRateBadge">Rate: ৳290/u • Service: ৳0</span>
+              </div>
+            </div>
+
+            <div class="hero-progress-wrap">
+              <div class="hero-progress-labels">
+                <span>Monthly Collection Progress</span>
+                <strong id="heroCollectionPct">0% Collected</strong>
+              </div>
+              <div class="hero-progress-track">
+                <div class="hero-progress-fill" id="heroCollectionBar" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="hero-actions-row">
+              <button id="dashNewEntryBtn" class="btn btn-white" type="button">➕ New Meter Reading</button>
+              <button id="dashRecordPayBtn" class="btn btn-maroon" type="button">💳 Record Payment</button>
+              <button id="dashAddExpenseBtn" class="btn btn-ghost-light" type="button">🧾 Add Expense</button>
+              <button id="dashDownloadPdfBtn" class="btn btn-ghost-light" type="button">📥 A4 PDF Register</button>
+            </div>
+          </div>
+
+          <!-- 6 Financial KPI Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon navy">🏠</div>
+              <div class="stat-info">
+                <span class="stat-label">Total Flats</span>
+                <span class="stat-value" id="statFlats">28</span>
+                <span class="stat-sub">4 Blocks (A, B, C, D)</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon amber">🔥</div>
+              <div class="stat-info">
+                <span class="stat-label">Gas Consumed</span>
+                <span class="stat-value" id="statUnits">0.0 <small>u</small></span>
+                <span class="stat-sub" id="statBilledFlatsCount">0 billed this month</span>
+              </div>
+            </div>
+
+            <div class="stat-card highlight-navy">
+              <div class="stat-icon navy">💵</div>
+              <div class="stat-info">
+                <span class="stat-label">Monthly Total Bill</span>
+                <span class="stat-value text-navy" id="statBill">৳0</span>
+                <span class="stat-sub">Gas + Service + Prev Due</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon green">✅</div>
+              <div class="stat-info">
+                <span class="stat-label">Collected Income</span>
+                <span class="stat-value text-success" id="statPaid">৳0</span>
+                <span class="stat-sub"><span id="statPaidCount">0</span> flats paid</span>
+              </div>
+            </div>
+
+            <div class="stat-card highlight-maroon">
+              <div class="stat-icon maroon">⚠️</div>
+              <div class="stat-info">
+                <span class="stat-label">Remaining Due</span>
+                <span class="stat-value text-maroon" id="statDue">৳0</span>
+                <span class="stat-sub"><span id="statDueCount">0</span> flats with due</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon slate">🧾</div>
+              <div class="stat-info">
+                <span class="stat-label">Monthly Expense</span>
+                <span class="stat-value text-slate" id="statExpense">৳0</span>
+                <span class="stat-sub" id="statExpenseCount">0 entries this month</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Dashboard Insights -->
+          <div class="dashboard-split-grid">
+            <!-- Block-wise Summary (A, B, C, D) -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Block-Wise Breakdown</h3>
+                  <p>Click a block to inspect its flats &amp; meters</p>
+                </div>
+                <button class="btn btn-outline btn-xs" id="dashViewAllFlatsBtn" type="button">View All 28 →</button>
+              </div>
+              <div id="blockSummaryGrid" class="block-summary-grid">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Unpaid / Due Flats Priority Queue -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Due Collection Queue</h3>
+                  <p>Flats with outstanding balance this month</p>
+                </div>
+                <button class="btn btn-outline btn-xs" id="dashOpenDueTabBtn" type="button">Due Tab →</button>
+              </div>
+              <div id="dashDueQueueList" class="compact-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Feed -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Recent Financial Activity</h3>
+                <p>Latest synchronized bill payments and building expenses</p>
+              </div>
+              <button class="btn btn-outline btn-xs" id="dashViewAccountsBtn" type="button">Full Ledger →</button>
+            </div>
+            <div id="dashRecentActivityList" class="compact-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: FLATS & METERS (28 Fixed Flats + Flat History)     -->
+        <!-- ========================================================= -->
+        <section id="tab-flats" class="tab-view">
+          <div class="building-info-banner">
+            <div>
+              <h3>Jamila Bhavan-1 — Building &amp; Flat Directory</h3>
+              <p>Model City, Mouchak, Kaliakair, Gazipur • 28 Fixed Gas Meters across Blocks A, B, C &amp; D</p>
+            </div>
+            <div class="building-badges">
+              <span class="info-pill">28 Fixed Flats</span>
+              <span class="info-pill maroon">Single Building Ledger</span>
+            </div>
+          </div>
+
+          <div class="toolbar-card">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="flatsSearchInput" placeholder="Search Flat (e.g. A-2), Tenant Name, Mobile or Meter No...">
+              <button id="clearFlatsSearchBtn" class="clear-search-btn" type="button" title="Clear search" style="display: none;">✕</button>
+            </div>
+            <div class="toolbar-filters-row">
+              <div class="filter-group" id="blockFilterGroup">
+                <button class="filter-chip active" data-block="All" type="button">All Blocks</button>
+                <button class="filter-chip" data-block="A" type="button">Block A (7)</button>
+                <button class="filter-chip" data-block="B" type="button">Block B (6)</button>
+                <button class="filter-chip" data-block="C" type="button">Block C (7)</button>
+                <button class="filter-chip" data-block="D" type="button">Block D (8)</button>
+              </div>
+              <div class="filter-group" id="flatsStatusFilterGroup">
+                <button class="filter-chip active" data-status="All" type="button">All</button>
+                <button class="filter-chip" data-status="Due" type="button">Due</button>
+                <button class="filter-chip" data-status="Paid" type="button">Paid</button>
+                <button class="filter-chip" data-status="Partial" type="button">Partial</button>
+              </div>
+              <span id="flatsResultCountLabel" class="result-count">28 Flats</span>
+            </div>
+          </div>
+
+          <div class="flats-container" id="flatsDirectoryGrid">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: READINGS & MONTHLY BILLING REGISTER                -->
+        <!-- ========================================================= -->
+        <section id="tab-readings" class="tab-view">
+          <div class="panel-card compact-action-bar">
+            <div class="action-bar-left">
+              <span class="rate-live-pill" id="readingsRatePill">Gas Rate: ৳290/u • Service Charge: ৳0</span>
+              <button id="jumpToRateSettingsBtn" class="btn btn-outline btn-sm" type="button">⚙️ Edit Rate / Service</button>
+            </div>
+            <div class="action-bar-right">
+              <button id="openNewEntryBtn" class="btn btn-primary" type="button">➕ New Entry</button>
+              <button id="openUpdateBtn" class="btn btn-outline" type="button">✏️ Update</button>
+              <button id="openPaymentBtn" class="btn btn-maroon" type="button">💳 Payment</button>
+              <button id="downloadPdfBtn" class="btn btn-navy-soft" type="button">📥 Download PDF</button>
+              <button id="printTableBtn" class="btn btn-outline" type="button">🖨️ Print Table</button>
+            </div>
+          </div>
+
+          <div class="toolbar-card">
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="Filter Register by Flat, Tenant Name, Mobile or Meter...">
+              <button id="clearSearchBtn" class="clear-search-btn" type="button" title="Clear search" style="display: none;">✕</button>
+            </div>
+            <div class="toolbar-filters-row">
+              <div class="filter-group" id="registerStatusFilterGroup">
+                <button class="filter-chip active" data-filter="All" type="button">All</button>
+                <button class="filter-chip" data-filter="Due" type="button">Due</button>
+                <button class="filter-chip" data-filter="Paid" type="button">Paid</button>
+                <button class="filter-chip" data-filter="Partial" type="button">Partial</button>
+              </div>
+              <span id="resultCountLabel" class="result-count">28 Flats</span>
+            </div>
+          </div>
+
+          <!-- Collapsible Monthly Register Card -->
+          <div class="register-toggle-section">
+            <div class="register-toggle-card expanded" id="registerToggleBtn">
+              <div class="toggle-left">
+                <span class="toggle-icon">📋</span>
+                <div>
+                  <h3 id="toggleTitle">Monthly Billing Register</h3>
+                  <p id="toggleSubtitle">28 flats reading &amp; billing register • Click to collapse</p>
+                </div>
+              </div>
+              <div class="toggle-actions">
+                <button class="btn btn-outline btn-sm" id="viewModeToggleBtn" type="button" title="Switch between Cards and Table view">🗂️ Cards View</button>
+                <button class="btn btn-outline btn-sm" id="registerPrintBtn" type="button" title="Print Monthly Register Table">🖨️ Print</button>
+                <button class="btn btn-outline btn-sm" id="toggleActionBadge" type="button">Hide ▲</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cards View -->
+          <div class="flats-container" id="flatsList" style="display: none;"></div>
+
+          <!-- Table View -->
+          <div class="flats-table-wrap" id="flatsTableWrap">
+            <table class="register-data-table">
+              <thead>
+                <tr>
+                  <th>Flat</th>
+                  <th>Tenant Name</th>
+                  <th>Meter No</th>
+                  <th class="num">Prev</th>
+                  <th class="num">Curr</th>
+                  <th class="num">Unit</th>
+                  <th class="num">Prev Due</th>
+                  <th class="num">Total Bill</th>
+                  <th class="num">Paid</th>
+                  <th class="num">Due</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="flatsTableBody"></tbody>
+              <tfoot id="flatsTableFoot"></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: ACCOUNTS (Payments, Paid/Unpaid, Dues, Expenses)   -->
+        <!-- ========================================================= -->
+        <section id="tab-accounts" class="tab-view">
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-subtab="payments" type="button">💳 Payment Collection</button>
+            <button class="subtab-btn" data-subtab="status" type="button">📑 Paid &amp; Unpaid Bills</button>
+            <button class="subtab-btn" data-subtab="dues" type="button">⚠️ Due Collection</button>
+            <button class="subtab-btn" data-subtab="income_expense" type="button">📈 Income &amp; Expense</button>
+          </div>
+
+          <!-- Subtab 4A: Payment Collection & Ledger -->
+          <div id="subtab-payments" class="subtab-panel active">
+            <div class="panel-card compact-action-bar">
+              <div>
+                <h3>Payment Collection Ledger</h3>
+                <p style="font-size:0.82rem;color:var(--text-muted);">Every payment updates the flat bill &amp; creates an immutable payment record.</p>
+              </div>
+              <div class="action-bar-right">
+                <select id="paymentScopeSelect" class="inline-select">
+                  <option value="month">Selected Month Only</option>
+                  <option value="all">All Months</option>
+                </select>
+                <button id="accountsRecordPaymentBtn" class="btn btn-primary" type="button">💳 Record Payment</button>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div id="accountsPaymentSummaryBar" class="mini-kpi-strip"></div>
+              <div id="accountsPaymentsList" class="ledger-list"></div>
+            </div>
+          </div>
+
+          <!-- Subtab 4B: Paid & Unpaid Bills -->
+          <div id="subtab-status" class="subtab-panel">
+            <div class="two-col-panels">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="text-success">✅ Paid Bills (<span id="paidPanelCount">0</span>)</h3>
+                    <p>Fully settled flats for <span class="active-month-inline">September 2026</span></p>
+                  </div>
+                  <strong class="text-success" id="paidPanelTotal">৳0</strong>
+                </div>
+                <div id="paidBillsList" class="compact-list"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="text-maroon">⚠️ Unpaid / Partial Bills (<span id="unpaidPanelCount">0</span>)</h3>
+                    <p>Pending collections for <span class="active-month-inline">September 2026</span></p>
+                  </div>
+                  <strong class="text-maroon" id="unpaidPanelTotal">৳0</strong>
+                </div>
+                <div id="unpaidBillsList" class="compact-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtab 4C: Due Collection -->
+          <div id="subtab-dues" class="subtab-panel">
+            <div class="panel-card compact-action-bar">
+              <div>
+                <h3>Due Collection Desk</h3>
+                <p style="font-size:0.82rem;color:var(--text-muted);">Flats sorted by highest outstanding balance for rapid collection &amp; WhatsApp follow-up.</p>
+              </div>
+              <div class="due-total-badge">Total Due: <strong id="dueDeskTotal">৳0</strong></div>
+            </div>
+            <div class="panel-card">
+              <div id="dueCollectionList" class="ledger-list"></div>
+            </div>
+          </div>
+
+          <!-- Subtab 4D: Monthly Income & Expense -->
+          <div id="subtab-income_expense" class="subtab-panel">
+            <div class="income-expense-cards">
+              <div class="stat-card">
+                <div class="stat-icon green">💰</div>
+                <div class="stat-info">
+                  <span class="stat-label">Monthly Gas Income</span>
+                  <span class="stat-value text-success" id="ieIncomeVal">৳0</span>
+                  <span class="stat-sub">Collected payments / paid bills</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon maroon">🧾</div>
+                <div class="stat-info">
+                  <span class="stat-label">Monthly Expenses</span>
+                  <span class="stat-value text-maroon" id="ieExpenseVal">৳0</span>
+                  <span class="stat-sub" id="ieExpenseCountSub">0 expenses</span>
+                </div>
+              </div>
+              <div class="stat-card highlight-navy">
+                <div class="stat-icon navy">🏦</div>
+                <div class="stat-info">
+                  <span class="stat-label">Net Cash Balance</span>
+                  <span class="stat-value text-navy" id="ieNetVal">৳0</span>
+                  <span class="stat-sub">Income minus Expenses</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Building &amp; Gas Line Expenses</h3>
+                  <p>Maintenance, line repair, valve replacement, and utility expenses</p>
+                </div>
+                <button id="openExpenseModalBtn" class="btn btn-maroon" type="button">➕ Add Expense</button>
+              </div>
+              <div id="expensesList" class="ledger-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: REPORTS, YEARLY SUMMARY, SETTINGS & BACKUP         -->
+        <!-- ========================================================= -->
+        <section id="tab-reports" class="tab-view">
+
+          <!-- Monthly Report & Receipt -->
+          <div class="two-col-panels">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Monthly Financial Report</h3>
+                  <p>Billing Month: <strong id="repMonth">September 2026</strong></p>
+                </div>
+                <div class="action-bar-right">
+                  <button type="button" class="btn btn-outline btn-sm" id="modalPrintTableBtn">🖨️ Print</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="modalDownloadPdfBtn">📥 A4 PDF</button>
+                </div>
+              </div>
+
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th style="text-align:right;">Details / Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Total Flats</td><td style="text-align:right;" id="reTotalFlats">28</td></tr>
+                  <tr><td>Total Gas Units</td><td style="text-align:right;" id="reTotalUnits">0.00 u</td></tr>
+                  <tr><td><strong>Total Billed</strong></td><td style="text-align:right;" id="reTotalBill" class="text-navy font-bold">৳0.00</td></tr>
+                  <tr><td>Total Collected (Income)</td><td style="text-align:right;" id="reTotalPaid" class="text-success font-bold">৳0.00</td></tr>
+                  <tr><td><strong>Total Outstanding Due</strong></td><td style="text-align:right;" id="reTotalDue" class="text-maroon font-bold">৳0.00</td></tr>
+                  <tr><td>Monthly Expenses</td><td style="text-align:right;" id="reTotalExpense">৳0.00</td></tr>
+                  <tr><td><strong>Net Monthly Balance</strong></td><td style="text-align:right;" id="reNetBalance" class="font-bold">৳0.00</td></tr>
+                  <tr><td>Paid Flats / Due Flats</td><td style="text-align:right;"><span id="rePaidCount">0</span> Paid • <span id="reDueCount">0</span> Due</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Summary Receipt Preview</h3>
+                  <p>Shareable text summary for WhatsApp or records</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="copyReportTextBtn">📋 Copy Receipt</button>
+              </div>
+              <pre id="receiptTextPreview" class="receipt-preview"></pre>
+            </div>
+          </div>
+
+          <!-- Yearly Financial Summary -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Yearly Financial Summary (Jan – Dec)</h3>
+                <p>Complete annual overview of gas units, bills, income, expenses, and dues</p>
+              </div>
+              <select id="yearlySummaryYearSelect" class="inline-select">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2025">2025</option>
+              </select>
+            </div>
+            <div class="flats-table-wrap" style="border:none; box-shadow:none;">
+              <table class="register-data-table" style="min-width:720px;">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th class="num">Units</th>
+                    <th class="num">Total Billed</th>
+                    <th class="num">Collected Income</th>
+                    <th class="num">Expenses</th>
+                    <th class="num">Net Cash</th>
+                    <th class="num">Remaining Due</th>
+                  </tr>
+                </thead>
+                <tbody id="yearlySummaryBody"></tbody>
+                <tfoot id="yearlySummaryFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rate, Service Charge, Backup & Admin Settings Grid -->
+          <div class="two-col-panels">
+            <!-- Gas Rate & Service Charge Settings -->
+            <div class="panel-card" id="rateSettingsCard">
+              <div class="panel-header">
+                <div>
+                  <h3>Gas Rate &amp; Service Charge Settings</h3>
+                  <p>Cloud-synced defaults applied to new monthly meter entries</p>
+                </div>
+              </div>
+              <form id="settingsForm" class="settings-form">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="settingGasRate">Default Gas Rate (৳ / Unit)</label>
+                    <input type="number" step="0.01" min="0" id="settingGasRate" value="290" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="settingServiceCharge">Default Service Charge (৳)</label>
+                    <input type="number" step="0.01" min="0" id="settingServiceCharge" value="0" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                  <label for="settingCollectorName">Collector / Prepared By Name</label>
+                  <input type="text" id="settingCollectorName" value="Rezaul Haque" maxlength="100">
+                </div>
+                <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                  <button type="submit" id="saveSettingsBtn" class="btn btn-primary">💾 Save &amp; Sync Settings</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Admin Settings & Security Controls -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Admin Settings &amp; Sync</h3>
+                  <p>Connected exclusively to Jamila Bhavan-1 Cloud Backend</p>
+                </div>
+              </div>
+              <div class="admin-settings-info">
+                <div><span>Admin Email:</span> <strong id="settingsAdminEmail">—</strong></div>
+                <div><span>Firebase Project:</span> <strong id="settingsProjectId">gen-lang-client-0425904483</strong></div>
+                <div><span>Firestore DB:</span> <strong class="mono-sm">ai-studio-android-gasmeter-...</strong></div>
+              </div>
+              <div class="admin-actions-row">
+                <button id="settingsRefreshBtn" class="btn btn-primary btn-sm" type="button">🔄 Force Cloud Sync</button>
+                <button id="settingsCopyLinkBtn" class="btn btn-outline btn-sm" type="button">🔗 Copy Web App Link</button>
+                <button id="settingsLockBtn" class="btn btn-outline btn-sm" type="button">🔒 Lock Edits (Read-Only)</button>
+                <button id="settingsSignOutBtn" class="btn btn-maroon btn-sm" type="button">🚪 Sign Out</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Backup & Restore -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Data Backup &amp; Restore</h3>
+                <p>Export all 28 flats, monthly bills, payments, expenses &amp; settings as JSON or restore to Firestore</p>
+              </div>
+              <div class="action-bar-right">
+                <button id="exportJsonBtn" class="btn btn-primary btn-sm" type="button">📥 Download JSON</button>
+                <button id="copyJsonBtn" class="btn btn-outline btn-sm" type="button">📋 Copy JSON</button>
+              </div>
+            </div>
+            <label for="importJsonInput" style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:6px;">Restore from JSON Backup (Android or Web format)</label>
+            <textarea id="importJsonInput" rows="4" class="json-textarea" placeholder='{"customers": [...], "monthlyBills": [...], "paymentHistory": [...]}'></textarea>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+              <button id="pickJsonFileBtn" class="btn btn-outline btn-sm" type="button">📁 Choose JSON File</button>
+              <button id="importJsonBtn" class="btn btn-maroon btn-sm" type="button">📤 Restore &amp; Sync to Cloud</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-tab="dashboard" type="button">
+        <span class="bnav-icon">🏠</span>
+        <span class="bnav-label">Home</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="flats" type="button">
+        <span class="bnav-icon">🏢</span>
+        <span class="bnav-label">Flats</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="readings" type="button">
+        <span class="bnav-icon">📋</span>
+        <span class="bnav-label">Readings</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="accounts" type="button">
+        <span class="bnav-icon">💳</span>
+        <span class="bnav-label">Accounts</span>
+      </button>
+      <button class="bottom-nav-item" data-tab="reports" type="button">
+        <span class="bnav-icon">📊</span>
+        <span class="bnav-label">Reports</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- Entry / Update Modal -->
+  <div id="entryModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <h3 id="entryModalTitle">New Entry</h3>
+          <span id="entryModeBadge" class="mode-badge new">NEW</span>
+        </div>
+        <button class="close-btn" type="button" onclick="closeModal('entryModal')" aria-label="Close">✕</button>
+      </div>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="entryFlat">Flat Number (28 Flats)</label>
+            <select id="entryFlat" required></select>
+          </div>
+          <div class="form-group">
+            <label for="entryMeter">Meter Number (Fixed)</label>
+            <input type="text" id="entryMeter" readonly>
+          </div>
+          <div class="form-group">
+            <label for="entryName">Tenant / Customer Name</label>
+            <input type="text" id="entryName" placeholder="e.g. RAZAUL">
+          </div>
+          <div class="form-group">
+            <label for="entryMobile">Mobile Number</label>
+            <input type="tel" id="entryMobile" placeholder="017XXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label for="entryPrevious">Previous Reading</label>
+            <input type="number" step="0.01" min="0" id="entryPrevious" required>
+          </div>
+          <div class="form-group">
+            <label for="entryCurrent">Current Reading</label>
+            <input type="number" step="0.01" min="0" id="entryCurrent" placeholder="Enter current reading">
+          </div>
+          <div class="form-group">
+            <label for="entryRate">Gas Rate (৳/Unit)</label>
+            <input type="number" step="0.01" min="0" id="entryRate" value="290">
+          </div>
+          <div class="form-group">
+            <label for="entryServiceCharge">Service Charge (৳)</label>
+            <input type="number" step="0.01" min="0" id="entryServiceCharge" value="0">
+          </div>
+          <div class="form-group">
+            <label for="entryPrevDue">Previous Due (৳)</label>
+            <input type="number" step="0.01" min="0" id="entryPrevDue" value="0">
+          </div>
+          <div class="form-group">
+            <label for="entryDiscount">Discount (৳)</label>
+            <input type="number" step="0.01" min="0" id="entryDiscount" value="0">
+          </div>
+          <div class="form-group">
+            <label for="entryLateFee">Late Fee (৳)</label>
+            <input type="number" step="0.01" min="0" id="entryLateFee" value="0">
+          </div>
+          <div class="form-group">
+            <label for="entryReceived">Received Amount (Paid ৳)</label>
+            <input type="number" step="0.01" min="0" id="entryReceived" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="entryDate">Reading Date</label>
+            <input type="date" id="entryDate">
+          </div>
+          <div class="form-group">
+            <label for="entryRemarks">Remarks</label>
+            <input type="text" id="entryRemarks" placeholder="Optional notes">
+          </div>
+        </div>
+
+        <!-- Live Calculation Preview -->
+        <div class="calc-preview-card">
+          <h4>Live Bill Calculation</h4>
+          <div class="calc-row">
+            <span>Calculated Units:</span>
+            <strong id="calcUnits">0.00 Units</strong>
+          </div>
+          <div class="calc-row">
+            <span>Gas Bill (Units × Rate):</span>
+            <strong id="calcGasBill">৳0.00</strong>
+          </div>
+          <div class="calc-row">
+            <span>Service + Late − Discount:</span>
+            <span id="calcExtras">৳0.00</span>
+          </div>
+          <div class="calc-row">
+            <span>Previous Due:</span>
+            <span id="calcPrevDue">৳0.00</span>
+          </div>
+          <div class="calc-row highlight-row">
+            <span>Total Monthly Bill:</span>
+            <strong class="text-navy" id="calcTotalBill">৳0.00</strong>
+          </div>
+          <div class="calc-row due-row">
+            <span>Remaining Due:</span>
+            <strong id="calcCurrentDue">৳0.00</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('entryModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEntryBtn">💾 Save &amp; Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Payment Modal -->
+  <div id="paymentModal" class="modal">
+    <div class="modal-content small-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Record Bill Payment</h3>
+          <small id="payMonthSubtitle" style="color:var(--text-muted);">For Bill: September 2026</small>
+        </div>
+        <button class="close-btn" type="button" onclick="closeModal('paymentModal')" aria-label="Close">✕</button>
+      </div>
+      <form id="paymentForm">
+        <div class="form-group">
+          <label for="payFlat">Select Flat</label>
+          <select id="payFlat" required></select>
+        </div>
+        <div class="pay-summary-row">
+          <div>
+            <small>Tenant</small>
+            <strong id="payCustomerName">Not Assigned</strong>
+          </div>
+          <div style="text-align:right;">
+            <small>Outstanding Due</small>
+            <strong id="payOutstandingDue" class="text-maroon">৳0.00</strong>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payAmount">Payment Amount (৳)</label>
+          <input type="number" step="0.01" min="0.01" id="payAmount" placeholder="Enter amount" required>
+        </div>
+        <div class="form-group">
+          <label for="payDate">Payment Date</label>
+          <input type="date" id="payDate" required>
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Payment Method</label>
+          <select id="payMethod">
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank Transfer</option>
+            <option value="Mobile Banking">Mobile Banking (bKash/Nagad)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="payRemarks">Remarks / TxID</label>
+          <input type="text" id="payRemarks" placeholder="Optional transaction ID or memo #">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-success" id="savePaymentBtn">✅ Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Expense Modal -->
+  <div id="expenseModal" class="modal">
+    <div class="modal-content small-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Add Building Expense</h3>
+          <small id="expenseMonthSubtitle" style="color:var(--text-muted);">For Month: September 2026</small>
+        </div>
+        <button class="close-btn" type="button" onclick="closeModal('expenseModal')" aria-label="Close">✕</button>
+      </div>
+      <form id="expenseForm">
+        <div class="form-group">
+          <label for="expTitle">Expense Title</label>
+          <input type="text" id="expTitle" placeholder="e.g. Gas Riser Valve Repair" maxlength="120" required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="expCategory">Category</label>
+            <select id="expCategory">
+              <option value="Maintenance">Maintenance</option>
+              <option value="Gas Line">Gas Line / Meter</option>
+              <option value="Staff Salary">Staff / Collector</option>
+              <option value="Utility">Utility</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="expAmount">Amount (৳)</label>
+            <input type="number" step="0.01" min="0.01" id="expAmount" placeholder="0.00" required>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="expDate">Date</label>
+          <input type="date" id="expDate" required>
+        </div>
+        <div class="form-group">
+          <label for="expRemarks">Remarks</label>
+          <input type="text" id="expRemarks" placeholder="Optional details" maxlength="500">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('expenseModal')">Cancel</button>
+          <button type="submit" class="btn btn-maroon" id="saveExpenseBtn">💾 Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Flat-Wise Billing & Payment History Modal -->
+  <div id="flatHistoryModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="flatHistoryTitle">Flat Billing History</h3>
+          <small id="flatHistorySubtitle" style="color:var(--text-muted);">Meter &amp; Tenant Info</small>
+        </div>
+        <button class="close-btn" type="button" onclick="closeModal('flatHistoryModal')" aria-label="Close">✕</button>
+      </div>
+      <div id="flatHistoryBody" class="flat-history-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('flatHistoryModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Month Picker Modal -->
+  <div id="monthPickerModal" class="modal">
+    <div class="modal-content small-modal">
+      <div class="modal-header">
+        <h3>Select Billing Month</h3>
+        <button class="close-btn" type="button" onclick="closeModal('monthPickerModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="month-selection-list" id="monthOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Admin & Sync Quick Modal -->
+  <div id="adminModal" class="modal">
+    <div class="modal-content small-modal">
+      <div class="modal-header">
+        <h3>Firebase Admin &amp; Sync</h3>
+        <button class="close-btn" type="button" onclick="closeModal('adminModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="admin-account-card">
+        <div class="admin-avatar" id="adminAvatarText">R</div>
+        <div>
+          <strong id="adminUserName">Jamila Bhavan Admin</strong>
+          <div id="adminUserEmail" style="font-size:0.82rem; color:var(--text-muted);">—</div>
+          <div id="adminProjectLabel" style="font-size:0.75rem; color:var(--navy); font-weight:600; margin-top:2px;">Project: —</div>
+        </div>
+      </div>
+      <div id="adminSyncBox" class="sync-status-banner synced">
+        <span>☁️</span>
+        <span id="adminSyncStatusText">Firebase Firestore Connected &amp; Synced</span>
+      </div>
+      <div class="admin-actions-col">
+        <button id="refreshCloudBtn" class="btn btn-primary" type="button" style="width:100%; justify-content:center;">🔄 Refresh Live Cloud Data</button>
+        <button id="copyAppLinkBtn" class="btn btn-outline" type="button" style="width:100%; justify-content:center;">🔗 Copy Web App Link (PC &amp; Mobile)</button>
+        <button id="toggleLockBtn" class="btn btn-outline" type="button" style="width:100%; justify-content:center;">🔒 Lock Admin Edits (Read-Only)</button>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Close</button>
+        <button type="button" id="signOutBtn" class="btn btn-maroon">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
 
